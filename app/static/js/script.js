@@ -53,12 +53,14 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // Active sidebar link
+    // Active sidebar link: highlight only the most specific match
+    // (so /problems/manage lights up "Manage problems", not "Problems" too)
     const currentPath = window.location.pathname;
 
-    const sidebarLinks = document.querySelectorAll("#links a");
+    let bestLink = null;
+    let bestLength = -1;
 
-    sidebarLinks.forEach(function (link) {
+    document.querySelectorAll("#links a").forEach(function (link) {
 
         const linkPath = new URL(link.href).pathname;
 
@@ -69,11 +71,16 @@ document.addEventListener("DOMContentLoaded", function () {
             ? linkPath === currentPath
             : currentPath.startsWith(linkPath);
 
-        if (isActive) {
-            link.classList.add("active");
+        if (isActive && linkPath.length > bestLength) {
+            bestLink = link;
+            bestLength = linkPath.length;
         }
 
     });
+
+    if (bestLink) {
+        bestLink.classList.add("active");
+    }
 
 
     // Auto-dismiss success / info flash messages after 5 seconds

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Categories - Code Quest{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{{ url_for('problems.index') }}">Problems</a>
+    <span>/</span> Categories
+{% endblock %}
+
+{% block content %}
+
+<h1 class="page-title mb-1">Categories</h1>
+<div class="text-secondary small mb-3">Group problems by topic. A category can sit under a parent category.</div>
+
+<div class="row g-3">
+
+    <!-- Category list -->
+    <div class="col-lg-8">
+
+        <div class="card">
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Parent</th>
+                            <th>Problems</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for c in categories %}
+                            <tr>
+
+                                <td>
+                                    <div class="fw-semibold">{{ c.category_name }}</div>
+                                    {% if c.description %}
+                                        <div class="small text-secondary">{{ c.description }}</div>
+                                    {% endif %}
+                                </td>
+
+                                <td class="text-secondary">
+                                    {{ c.parent.category_name if c.parent else '-' }}
+                                </td>
+
+                                <td class="text-secondary">{{ c.problems|length }}</td>
+
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+
+                                        <a href="{{ url_for('problems.edit_category', category_id=c.category_id) }}"
+                                           class="btn btn-ghost btn-sm">
+                                            Edit
+                                        </a>
+
+                                        <form method="post" action="{{ url_for('problems.delete_category', category_id=c.category_id) }}"
+                                              onsubmit="return confirm('Delete this category? Its problems are kept, and any sub-categories become top-level.');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-ghost btn-sm">Delete</button>
+                                        </form>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="4" class="text-center text-secondary py-5">
+                                    No categories yet. Add the first one.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Add category -->
+    <div class="col-lg-4">
+
+        <form method="post" class="card p-3" novalidate>
+
+            {{ form.hidden_tag() }}
+
+            <b class="mb-3">Add a category</b>
+
+            <div class="mb-3">
+
+                {{ form.category_name.label(class="form-label") }}
+
+                {{ form.category_name(
+                    class="form-control" ~ (" is-invalid" if form.category_name.errors else ""),
+                    placeholder="e.g. Graphs"
+                ) }}
+
+                {% for error in form.category_name.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+            <div class="mb-3">
+
+                {{ form.description.label(class="form-label") }}
+
+                {{ form.description(
+                    class="form-control" ~ (" is-invalid" if form.description.errors else ""),
+                    placeholder="Optional short description"
+                ) }}
+
+                {% for error in form.description.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+            <div class="mb-4">
+
+                {{ form.parent_category_id.label(class="form-label") }}
+
+                {{ form.parent_category_id(class="form-select") }}
+
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Add category</button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

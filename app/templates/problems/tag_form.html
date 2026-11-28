@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Edit tag - Code Quest{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{{ url_for('problems.index') }}">Problems</a>
+    <span>/</span>
+    <a href="{{ url_for('problems.tags') }}">Tags</a>
+    <span>/</span> Edit
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-5">
+
+        <h1 class="page-title mb-3">Edit tag</h1>
+
+        <form method="post" class="card p-4" novalidate>
+
+            {{ form.hidden_tag() }}
+
+            <div class="mb-4">
+
+                {{ form.tag_name.label(class="form-label") }}
+
+                {{ form.tag_name(
+                    class="form-control" ~ (" is-invalid" if form.tag_name.errors else ""),
+                    autofocus=true
+                ) }}
+
+                {% for error in form.tag_name.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+                <div class="form-text">Lowercase letters, numbers and hyphens only.</div>
+
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Save changes</button>
+                <a href="{{ url_for('problems.tags') }}" class="btn btn-ghost">Cancel</a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

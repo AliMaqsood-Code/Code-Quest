@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit learning path' if path else 'New learning path' }} - Code Quest{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{{ url_for('learning.index') }}">Learning Paths</a>
+    <span>/</span>
+    {% if path %}
+        <a href="{{ url_for('learning.detail', path_id=path.learning_path_id) }}">{{ path.title|truncate(30) }}</a>
+        <span>/</span> Edit
+    {% else %}
+        New
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <h1 class="page-title mb-1">{{ 'Edit learning path' if path else 'Create a learning path' }}</h1>
+        <div class="text-secondary small mb-3">
+            {% if path %}
+                Steps are added and edited from the path's own page.
+            {% else %}
+                After creating the path you can add its steps from the path's page.
+            {% endif %}
+        </div>
+
+
+        <form method="post" class="card p-4" novalidate>
+
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+
+                {{ form.title.label(class="form-label") }}
+
+                {{ form.title(
+                    class="form-control" ~ (" is-invalid" if form.title.errors else ""),
+                    placeholder="e.g. Graph Algorithms Basics",
+                    autofocus=true
+                ) }}
+
+                {% for error in form.title.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+            <div class="mb-3">
+
+                {{ form.description.label(class="form-label") }}
+
+                {{ form.description(
+                    class="form-control" ~ (" is-invalid" if form.description.errors else ""),
+                    rows=5,
+                    placeholder="What will learners get out of this path?"
+                ) }}
+
+                {% for error in form.description.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+            <div class="mb-3">
+
+                {{ form.difficulty.label(class="form-label") }}
+
+                {{ form.difficulty(class="form-select") }}
+
+                <div class="form-text">Choose "Any" if the path covers a mix of levels.</div>
+
+            </div>
+
+            <div class="form-check form-switch mb-4">
+
+                {{ form.is_published(class="form-check-input") }}
+
+                {{ form.is_published.label(class="form-check-label fw-semibold") }}
+
+                <div class="small text-secondary">
+                    Unpublished paths are drafts. Only managers can see them.
+                </div>
+
+            </div>
+
+            <div class="d-flex gap-2">
+
+                <button type="submit" class="btn btn-primary">
+                    {{ 'Save changes' if path else 'Create path' }}
+                </button>
+
+                <a href="{{ url_for('learning.detail', path_id=path.learning_path_id) if path else url_for('learning.index') }}"
+                   class="btn btn-ghost">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+
+        {% if path %}
+
+            <div class="card p-4 mt-3">
+
+                <b class="mb-1">Delete this path</b>
+
+                <div class="small text-secondary mb-3">
+                    This removes the path, all its steps and everyone's progress on it. It can't be undone.
+                </div>
+
+                <form method="post" action="{{ url_for('learning.delete', path_id=path.learning_path_id) }}"
+                      onsubmit="return confirm('Delete this learning path and all its steps? This cannot be undone.');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-ghost">Delete path</button>
+                </form>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

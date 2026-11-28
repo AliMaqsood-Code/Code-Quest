@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Edit category - Code Quest{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{{ url_for('problems.index') }}">Problems</a>
+    <span>/</span>
+    <a href="{{ url_for('problems.categories') }}">Categories</a>
+    <span>/</span> Edit
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+
+        <h1 class="page-title mb-3">Edit category</h1>
+
+        <form method="post" class="card p-4" novalidate>
+
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+
+                {{ form.category_name.label(class="form-label") }}
+
+                {{ form.category_name(
+                    class="form-control" ~ (" is-invalid" if form.category_name.errors else ""),
+                    autofocus=true
+                ) }}
+
+                {% for error in form.category_name.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+            <div class="mb-3">
+
+                {{ form.description.label(class="form-label") }}
+
+                {{ form.description(
+                    class="form-control" ~ (" is-invalid" if form.description.errors else "")
+                ) }}
+
+                {% for error in form.description.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+            <div class="mb-4">
+
+                {{ form.parent_category_id.label(class="form-label") }}
+
+                {{ form.parent_category_id(
+                    class="form-select" ~ (" is-invalid" if form.parent_category_id.errors else "")
+                ) }}
+
+                {% for error in form.parent_category_id.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+                <div class="form-text">Choose "None" for a top-level category.</div>
+
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Save changes</button>
+                <a href="{{ url_for('problems.categories') }}" class="btn btn-ghost">Cancel</a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}
