@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit contest' if contest else 'New contest' }} - Code Quest{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{{ url_for('contests.index') }}">Contests</a>
+    <span>/</span>
+    {% if contest %}
+        <a href="{{ url_for('contests.detail', contest_id=contest.contest_id) }}">{{ contest.title|truncate(30) }}</a>
+        <span>/</span> Edit
+    {% else %}
+        New
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <h1 class="page-title mb-1">{{ 'Edit contest' if contest else 'Create a contest' }}</h1>
+        <div class="text-secondary small mb-3">
+            {% if contest %}
+                Changing the times will recalculate the leaderboard.
+            {% else %}
+                After creating the contest you can add problems and announcements from its page.
+            {% endif %}
+        </div>
+
+
+        <form method="post" class="card p-4" novalidate>
+
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+
+                {{ form.title.label(class="form-label") }}
+
+                {{ form.title(
+                    class="form-control" ~ (" is-invalid" if form.title.errors else ""),
+                    placeholder="e.g. Weekly Warm-up #13",
+                    autofocus=true
+                ) }}
+
+                {% for error in form.title.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+            <div class="mb-3">
+
+                {{ form.description.label(class="form-label") }}
+
+                {{ form.description(
+                    class="form-control" ~ (" is-invalid" if form.description.errors else ""),
+                    rows=5,
+                    placeholder="What is this contest about? Rules, topics, prizes..."
+                ) }}
+
+                {% for error in form.description.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+            <div class="row g-3 mb-3">
+
+                <div class="col-md-6">
+
+                    {{ form.starts_at.label(class="form-label") }}
+
+                    {{ form.starts_at(class="form-control" ~ (" is-invalid" if form.starts_at.errors else "")) }}
+
+                    {% for error in form.starts_at.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+                <div class="col-md-6">
+
+                    {{ form.ends_at.label(class="form-label") }}
+
+                    {{ form.ends_at(class="form-control" ~ (" is-invalid" if form.ends_at.errors else "")) }}
+
+                    {% for error in form.ends_at.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <div class="mb-4">
+
+                {{ form.visibility.label(class="form-label") }}
+
+                {{ form.visibility(class="form-select") }}
+
+                <div class="form-text">
+                    Public contests are listed for everyone. Private contests are only visible to managers.
+                </div>
+
+            </div>
+
+            <div class="d-flex gap-2">
+
+                <button type="submit" class="btn btn-primary">
+                    {{ 'Save changes' if contest else 'Create contest' }}
+                </button>
+
+                <a href="{{ url_for('contests.detail', contest_id=contest.contest_id) if contest else url_for('contests.index') }}"
+                   class="btn btn-ghost">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+
+        {% if contest %}
+
+            <div class="card p-4 mt-3">
+
+                <b class="mb-1">
+                    {{ 'Restore this contest' if contest.status == 'cancelled' else 'Cancel this contest' }}
+                </b>
+
+                <div class="small text-secondary mb-3">
+                    {% if contest.status == 'cancelled' %}
+                        This contest is currently cancelled and hidden from regular users. Restoring makes it visible again.
+                    {% else %}
+                        A cancelled contest is hidden from regular users. You can restore it later.
+                    {% endif %}
+                </div>
+
+                <form method="post" action="{{ url_for('contests.toggle_cancel', contest_id=contest.contest_id) }}"
+                      onsubmit="return confirm('{{ 'Restore' if contest.status == 'cancelled' else 'Cancel' }} this contest?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-ghost">
+                        {{ 'Restore contest' if contest.status == 'cancelled' else 'Cancel contest' }}
+                    </button>
+                </form>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

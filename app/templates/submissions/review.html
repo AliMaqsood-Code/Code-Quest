@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Review queue - Code Quest{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{{ url_for('submissions.index') }}">Submissions</a>
+    <span>/</span> Review queue
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="mb-3">
+    <h1 class="page-title mb-1">Review queue</h1>
+    <div class="text-secondary small">
+        {{ submissions|length }} submission{{ '' if submissions|length == 1 else 's' }}
+        {% if status in statuses %}with status <b>{{ status.replace('_', ' ') }}</b>{% else %}(all statuses){% endif %}
+        · oldest first, showing up to 200
+    </div>
+</div>
+
+
+<!-- Status filter -->
+<div class="d-flex flex-wrap gap-2 mb-3">
+
+    {% for s in statuses %}
+        <a href="{{ url_for('submissions.review_queue', status=s) }}"
+           class="btn btn-sm {{ 'btn-primary' if status == s else 'btn-ghost' }}">
+            {{ s.replace('_', ' ')|capitalize }}
+        </a>
+    {% endfor %}
+
+    <a href="{{ url_for('submissions.review_queue', status='all') }}"
+       class="btn btn-sm {{ 'btn-primary' if status not in statuses else 'btn-ghost' }}">
+        All
+    </a>
+
+</div>
+
+
+<div class="card">
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>User</th>
+                    <th>Problem</th>
+                    <th>Language</th>
+                    <th>Contest</th>
+                    <th>Status</th>
+                    <th class="text-end">Submitted</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for s in submissions %}
+                    <tr>
+
+                        <td class="text-secondary">{{ s.submission_id }}</td>
+
+                        <td>
+                            <a href="{{ url_for('profile.view', username=s.user.username) }}">
+                                {{ s.user.username }}
+                            </a>
+                        </td>
+
+                        <td>
+                            <a href="{{ url_for('problems.detail', slug=s.problem.slug) }}" class="fw-semibold">
+                                {{ s.problem.title }}
+                            </a>
+                        </td>
+
+                        <td class="text-secondary">
+                            {{ s.language_version.language.language_name }}
+                        </td>
+
+                        <td>
+                            {% if s.contest %}
+                                <a href="{{ url_for('contests.detail', contest_id=s.contest.contest_id) }}" class="small">
+                                    {{ s.contest.title }}
+                                </a>
+                            {% else %}
+                                <span class="text-secondary">-</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="badge st-{{ s.status }}">{{ s.status.replace('_', ' ') }}</span>
+                        </td>
+
+                        <td class="text-end text-secondary small text-nowrap">
+                            {{ s.submitted_at.strftime('%b %d, %H:%M') }}
+                        </td>
+
+                        <td class="text-end">
+                            <a href="{{ url_for('submissions.detail', submission_id=s.submission_id) }}"
+                               class="btn btn-primary btn-sm">
+                                Review →
+                            </a>
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="8" class="text-center text-secondary py-5">
+                            Nothing here. The queue is clear.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

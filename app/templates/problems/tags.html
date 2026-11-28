@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Tags - Code Quest{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{{ url_for('problems.index') }}">Problems</a>
+    <span>/</span> Tags
+{% endblock %}
+
+{% block content %}
+
+<h1 class="page-title mb-1">Tags</h1>
+<div class="text-secondary small mb-3">Tags label problems with topics such as <code>hashing</code> or <code>two-pointers</code>.</div>
+
+<div class="row g-3">
+
+    <!-- Tag list -->
+    <div class="col-lg-8">
+
+        <div class="card">
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Tag</th>
+                            <th>Problems</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for t in tags %}
+                            <tr>
+
+                                <td><span class="chip">#{{ t.tag_name }}</span></td>
+
+                                <td class="text-secondary">{{ t.problems|length }}</td>
+
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+
+                                        <a href="{{ url_for('problems.edit_tag', tag_id=t.tag_id) }}" class="btn btn-ghost btn-sm">
+                                            Edit
+                                        </a>
+
+                                        <form method="post" action="{{ url_for('problems.delete_tag', tag_id=t.tag_id) }}"
+                                              onsubmit="return confirm('Delete this tag? It will be removed from {{ t.problems|length }} problem(s).');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-ghost btn-sm">Delete</button>
+                                        </form>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="3" class="text-center text-secondary py-5">
+                                    No tags yet. Add the first one.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Add tag -->
+    <div class="col-lg-4">
+
+        <form method="post" class="card p-3" novalidate>
+
+            {{ form.hidden_tag() }}
+
+            <b class="mb-2">Add a tag</b>
+
+            {{ form.tag_name(
+                class="form-control mb-1" ~ (" is-invalid" if form.tag_name.errors else ""),
+                placeholder="e.g. dynamic-programming"
+            ) }}
+
+            {% for error in form.tag_name.errors %}
+                <div class="text-danger small mb-1">{{ error }}</div>
+            {% endfor %}
+
+            <div class="form-text mb-3">Lowercase letters, numbers and hyphens only.</div>
+
+            <button type="submit" class="btn btn-primary w-100">Add tag</button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

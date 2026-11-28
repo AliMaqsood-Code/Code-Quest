@@ -91,6 +91,49 @@
                 </a>
             {% endif %}
 
+
+            {# Admin section: only for users with manager permissions #}
+            {% set can_problems = current_user and current_user.has_permission('problem.manage') %}
+            {% set can_contests = current_user and current_user.has_permission('contest.manage') %}
+
+            {% if can_problems or can_contests %}
+
+                <div class="sec mt-3">Admin</div>
+
+                {% if can_problems %}
+
+                    <a href="{{ url_for('problems.manage') }}">
+                        <span>⚙</span> Manage problems
+                    </a>
+
+                    <a href="{{ url_for('submissions.review_queue') }}">
+                        <span>✔</span> Review queue
+                    </a>
+
+                    <a href="{{ url_for('problems.categories') }}">
+                        <span>⌗</span> Categories
+                    </a>
+
+                    <a href="{{ url_for('problems.tags') }}">
+                        <span>#</span> Tags
+                    </a>
+
+                    <a href="{{ url_for('learning.create') }}">
+                        <span>＋</span> New learning path
+                    </a>
+
+                {% endif %}
+
+                {% if can_contests %}
+
+                    <a href="{{ url_for('contests.create') }}">
+                        <span>＋</span> New contest
+                    </a>
+
+                {% endif %}
+
+            {% endif %}
+
         </nav>
 
         <!-- User section -->
